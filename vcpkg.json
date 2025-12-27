@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "simple-projectile-block",
+  "version-semver": "1.0.0",
+  "description": "SKSE plugin to block projectiles while blocking",
+  "dependencies": [
+    "spdlog",
+    "rsm-binary-io",
+    "xbyak",
+    "rapidcsv",
+    "simpleini"
+  ],
+  "builtin-baseline": "9984495d199a6ce606ef2249a8514c752b37d6f8"
+}
+

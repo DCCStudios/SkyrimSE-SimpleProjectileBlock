@@ -1,0 +1,56 @@
+#pragma once
+
+class Settings
+{
+public:
+	static Settings* GetSingleton()
+	{
+		static Settings singleton;
+		return &singleton;
+	}
+
+	void Load();
+	void Save();
+
+	// General settings
+	bool  enableMod{ true };
+	bool  blockArrows{ true };
+	bool  blockBolts{ true };
+	bool  blockMagic{ false };
+	float magicDamageReduction{ 0.5f };  // Magic damage multiplier when blocking
+	bool  requireShield{ false };         // Only block with shield equipped
+	float blockAngle{ 120.0f };           // Blocking cone angle in degrees (120 = +/- 60 from forward)
+
+	// Stamina/Magicka cost settings
+	float projectileStaminaCostPercent{ 0.5f };  // 50% of damage goes to stamina
+	float spellStaminaCostPercent{ 0.2f };       // 20% of spell damage goes to stamina
+	bool  spellDrainsMagicka{ false };           // If true, spells drain magicka instead of stamina
+
+	// Notifications
+	bool showBlockNotification{ false };  // Show notification when blocking projectile
+
+	// Sound settings
+	RE::FormID blockSoundFormID{ 0x0001834E };  // NPCHumanCombatShieldBlock by default
+
+	// Timed Block settings (used when SimpleTimedBlock.esp is not present)
+	bool  enableTimedBlock{ true };       // Enable timed block feature
+	float timedBlockWindowMs{ 200.0f };   // Timed block window in milliseconds
+
+	// Reflection settings (timed block reflects projectiles)
+	bool  reflectArrows{ true };          // Reflect arrows on timed block
+	bool  reflectMagic{ false };          // Reflect magic projectiles on timed block
+	float reflectedDamageMultiplier{ 1.0f }; // Damage multiplier for reflected projectiles (1.0 = original damage)
+
+	// Debug settings
+	bool debugLogging{ false };           // Log to file
+	bool debugOnScreen{ false };          // Show on-screen debug messages
+
+private:
+	Settings() = default;
+	Settings(const Settings&) = delete;
+	Settings(Settings&&) = delete;
+	~Settings() = default;
+
+	Settings& operator=(const Settings&) = delete;
+	Settings& operator=(Settings&&) = delete;
+};
