@@ -46,6 +46,12 @@ void Settings::Load()
 	enableMagicBlockVFX = ini.GetBoolValue("VFX", "bEnableMagicBlockVFX", true);
 	useCoreImpactFramework = ini.GetBoolValue("VFX", "bUseCoreImpactFramework", true);
 	enableTripleSparks = ini.GetBoolValue("VFX", "bEnableTripleSparks", true);
+
+	// Enhanced VFX settings
+	vfxExplosionIndex = static_cast<int>(ini.GetLongValue("VFX", "iVFXExplosionIndex", 0));
+	vfxOffsetDistance = static_cast<float>(ini.GetDoubleValue("VFX", "fVFXOffsetDistance", 80.0));
+	vfxHeightOffset = static_cast<float>(ini.GetDoubleValue("VFX", "fVFXHeightOffset", 100.0));
+	useCameraRelativeVFX = ini.GetBoolValue("VFX", "bUseCameraRelativeVFX", true);
 	
 	// Skill-based blocking settings
 	useSkillBasedChance = ini.GetBoolValue("SkillChance", "bUseSkillBasedChance", false);
@@ -66,6 +72,9 @@ void Settings::Load()
 	reflectedDamageMultiplier = std::clamp(reflectedDamageMultiplier, 0.0f, 5.0f);
 	baseBlockChance = std::clamp(baseBlockChance, 0.0f, 100.0f);
 	maxBlockChance = std::clamp(maxBlockChance, baseBlockChance, 100.0f);
+	vfxExplosionIndex = std::clamp(vfxExplosionIndex, 0, 11);
+	vfxOffsetDistance = std::clamp(vfxOffsetDistance, 10.0f, 200.0f);
+	vfxHeightOffset = std::clamp(vfxHeightOffset, 50.0f, 200.0f);
 
 	logger::info("Settings loaded:");
 	logger::info("  Enabled: {}", enableMod);
@@ -90,6 +99,10 @@ void Settings::Load()
 	logger::info("  Enable Block VFX: {}", enableBlockVFX);
 	logger::info("  Enable Magic Block VFX: {}", enableMagicBlockVFX);
 	logger::info("  Enable Triple Sparks: {}", enableTripleSparks);
+	logger::info("  VFX Explosion Index: {}", vfxExplosionIndex);
+	logger::info("  VFX Offset Distance: {:.0f}", vfxOffsetDistance);
+	logger::info("  VFX Height Offset: {:.0f}", vfxHeightOffset);
+	logger::info("  Use Camera Relative VFX: {}", useCameraRelativeVFX);
 	logger::info("  Use Skill-Based Chance: {}", useSkillBasedChance);
 	logger::info("  Base Block Chance: {:.0f}%", baseBlockChance);
 	logger::info("  Max Block Chance: {:.0f}%", maxBlockChance);
@@ -143,6 +156,12 @@ void Settings::Save()
 	ini.SetBoolValue("VFX", "bEnableMagicBlockVFX", enableMagicBlockVFX);
 	ini.SetBoolValue("VFX", "bUseCoreImpactFramework", useCoreImpactFramework);
 	ini.SetBoolValue("VFX", "bEnableTripleSparks", enableTripleSparks);
+
+	// Enhanced VFX settings
+	ini.SetLongValue("VFX", "iVFXExplosionIndex", vfxExplosionIndex);
+	ini.SetDoubleValue("VFX", "fVFXOffsetDistance", vfxOffsetDistance);
+	ini.SetDoubleValue("VFX", "fVFXHeightOffset", vfxHeightOffset);
+	ini.SetBoolValue("VFX", "bUseCameraRelativeVFX", useCameraRelativeVFX);
 	
 	// Skill-based blocking settings
 	ini.SetBoolValue("SkillChance", "bUseSkillBasedChance", useSkillBasedChance);

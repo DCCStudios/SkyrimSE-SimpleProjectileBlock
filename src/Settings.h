@@ -48,6 +48,12 @@ public:
 	bool  enableMagicBlockVFX{ true };    // Enable VFX on magic projectile blocks
 	bool  useCoreImpactFramework{ true }; // Let projectile impact with 0 damage for Core Impact Framework compatibility
 	bool  enableTripleSparks{ true };     // Spawn 3 spark effects instead of 1 (more visual impact, higher performance cost)
+
+	// Enhanced VFX system (SOS-inspired)
+	int   vfxExplosionIndex{ 0 };         // Which explosion effect to use (0-11, 11 = impact effect)
+	float vfxOffsetDistance{ 80.0f };     // Distance from actor to spawn effects
+	float vfxHeightOffset{ 100.0f };      // Base height offset for effects
+	bool  useCameraRelativeVFX{ true };   // Use camera-relative positioning like SOS
 	
 	// Skill-based blocking settings
 	bool  useSkillBasedChance{ false };   // Enable skill-based blocking chance

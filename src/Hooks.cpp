@@ -531,6 +531,189 @@ namespace Hooks
 		}
 	}
 
+	// Enhanced VFX system inspired by Strike Obstruction Systems
+	void PlayEnhancedBlockVFX(RE::Actor* a_actor, BlockResult a_result, bool a_isMagic = false)
+	{
+		auto* settings = Settings::GetSingleton();
+
+		// Check VFX settings
+		if (a_isMagic && !settings->enableMagicBlockVFX) {
+			if (settings->debugLogging) {
+				logger::debug("[ENHANCED-VFX] Magic block VFX disabled");
+			}
+			return;
+		}
+		if (!a_isMagic && !settings->enableBlockVFX) {
+			if (settings->debugLogging) {
+				logger::debug("[ENHANCED-VFX] Block VFX disabled");
+			}
+			return;
+		}
+
+		if (!a_actor) {
+			if (settings->debugLogging) {
+				logger::debug("[ENHANCED-VFX] No actor");
+			}
+			return;
+		}
+
+		if (!a_actor->Get3D()) {
+			if (settings->debugLogging) {
+				logger::debug("[ENHANCED-VFX] Actor has no 3D");
+			}
+			return;
+		}
+
+		// Get cell for spawning effects
+		auto* cell = a_actor->GetParentCell();
+		if (!cell) {
+			if (settings->debugLogging) {
+				logger::debug("[ENHANCED-VFX] No parent cell");
+			}
+			return;
+		}
+
+		// Check if player is in first person
+		auto* player = a_actor->As<RE::PlayerCharacter>();
+		auto* camera = RE::PlayerCamera::GetSingleton();
+		bool isFirstPerson = player && camera && camera->IsInFirstPerson();
+
+		// Get actor properties
+		float actorHeight = a_actor->GetHeight();
+		float actorScale = a_actor->GetScale();
+		float actorZ = a_actor->GetAngleZ();
+
+		// Determine shield usage (like SOS)
+		bool usingShield = false;
+		RE::BIPED_OBJECT bipedSlot = RE::BIPED_OBJECT::kNone;
+
+		auto leftEquip = a_actor->GetEquippedObject(true);
+		if (leftEquip) {
+			if (leftEquip->IsArmor()) {
+				auto* armor = leftEquip->As<RE::TESObjectARMO>();
+				if (armor && armor->IsShield()) {
+					usingShield = true;
+					bipedSlot = RE::BIPED_OBJECT::kShield;
+				}
+			} else if (leftEquip->IsWeapon()) {
+				bipedSlot = RE::BIPED_OBJECT::kShield;  // Left hand weapon uses shield slot
+			}
+		}
+
+		// If no left hand equipment, check right hand weapon
+		if (bipedSlot == RE::BIPED_OBJECT::kNone) {
+			auto rightEquip = a_actor->GetEquippedObject(false);
+			if (rightEquip && rightEquip->IsWeapon()) {
+				auto* weapon = rightEquip->As<RE::TESObjectWEAP>();
+				if (weapon) {
+					switch (weapon->GetWeaponType()) {
+					case RE::WEAPON_TYPE::kOneHandSword:
+						bipedSlot = RE::BIPED_OBJECT::kOneHandSword;
+						break;
+					case RE::WEAPON_TYPE::kOneHandAxe:
+						bipedSlot = RE::BIPED_OBJECT::kOneHandAxe;
+						break;
+					case RE::WEAPON_TYPE::kOneHandMace:
+						bipedSlot = RE::BIPED_OBJECT::kOneHandMace;
+						break;
+					case RE::WEAPON_TYPE::kOneHandDagger:
+						bipedSlot = RE::BIPED_OBJECT::kOneHandDagger;
+						break;
+					case RE::WEAPON_TYPE::kTwoHandAxe:
+					case RE::WEAPON_TYPE::kTwoHandSword:
+						bipedSlot = RE::BIPED_OBJECT::kTwoHandMelee;
+						break;
+					default:
+						break;
+					}
+				}
+			}
+		}
+
+		RE::NiPoint3 effectPos;
+		float effectZOffset;
+
+		// Camera-relative positioning like SOS
+		if (settings->useCameraRelativeVFX) {
+			int cameraState = isFirstPerson ? 0 : 1; // 0 = first person, 1 = third person
+
+			if (cameraState == 0 || !player) { // First person or NPC
+				effectZOffset = settings->vfxHeightOffset * actorScale * 0.7f;
+			} else { // Third person
+				effectZOffset = settings->vfxHeightOffset;
+			}
+
+			// Create marker at effect position (SOS-style)
+			RE::NiPoint3 markerPos = a_actor->GetPosition();
+			markerPos.x += settings->vfxOffsetDistance * std::sin(actorZ);
+			markerPos.y += settings->vfxOffsetDistance * std::cos(actorZ);
+			markerPos.z += effectZOffset;
+
+			// Adjust for camera angle in first person (SOS logic)
+			if (cameraState == 0 && player) {
+				float angleX = a_actor->GetAngleX();
+				if (angleX >= 0.0f) {
+					markerPos.z += settings->vfxHeightOffset * actorScale * std::cos(angleX);
+				} else {
+					markerPos.z += settings->vfxHeightOffset * actorScale * (1.0f + (1.0f - std::cos(angleX)));
+				}
+			}
+
+			effectPos = markerPos;
+		} else {
+			// Fallback to simple positioning
+			effectPos = a_actor->GetPosition();
+			effectPos.z += settings->vfxHeightOffset;
+		}
+
+		// Spawn effect based on explosion index (SOS-style)
+		if (settings->vfxExplosionIndex < 11) {
+			// Use explosion effects (0-10)
+			// Note: In a real implementation, we'd need to load explosion forms
+			// For now, we'll use our existing spark system as fallback
+			if (settings->debugLogging) {
+				logger::info("[ENHANCED-VFX] Would spawn explosion index {} at ({:.0f}, {:.0f}, {:.0f})",
+					settings->vfxExplosionIndex, effectPos.x, effectPos.y, effectPos.z);
+			}
+
+			// Fallback: use our spark system
+			const char* sparkModel = usingShield ? SparkEffect::GetShieldSparkModel() : SparkEffect::GetWeaponSparkModel();
+
+			RE::NiPoint3 sparkPos = effectPos;
+			RE::NiMatrix3 sparkRotation;
+			sparkRotation.SetEulerAnglesXYZ(0, 0, 0);
+			float sparkScale = 1.5f;
+
+			Offset::PlaceParticleEffect(cell, 0.0f, sparkModel, sparkRotation, sparkPos, sparkScale, 4U, nullptr);
+
+		} else {
+			// Use impact effect on equipment (index 11)
+			if (bipedSlot != RE::BIPED_OBJECT::kNone) {
+				// Find the equipment node
+				auto biped = a_actor->GetCurrentBiped();
+				if (biped) {
+					auto blockNode = biped->objects[bipedSlot].partClone;
+					if (blockNode && blockNode.get()) {
+						// In SOS, this would play an impact effect on the equipment node
+						// For now, we'll place a spark at the equipment position
+						RE::NiPoint3 equipmentPos = blockNode->worldBound.center;
+
+						const char* sparkModel = usingShield ? SparkEffect::GetShieldSparkModel() : SparkEffect::GetWeaponSparkModel();
+						RE::NiMatrix3 sparkRotation = blockNode->world.rotate;
+						float sparkScale = 1.2f;
+
+						Offset::PlaceParticleEffect(cell, 0.0f, sparkModel, sparkRotation, equipmentPos, sparkScale, 4U, blockNode.get());
+
+						if (settings->debugLogging) {
+							logger::info("[ENHANCED-VFX] Impact effect on {} at ({:.0f}, {:.0f}, {:.0f})",
+								usingShield ? "shield" : "weapon", equipmentPos.x, equipmentPos.y, equipmentPos.z);
+						}
+					}
+				}
+			}
+		}
+	}
+
 	// Play spark effect at blocking equipment using Maxsu's approach with precise positioning
 	void PlayBlockSpark(RE::Actor* a_actor, const RE::NiPoint3& a_projectilePos, bool a_isMagic = false)
 	{

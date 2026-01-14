@@ -2,6 +2,13 @@
 
 namespace Hooks
 {
+	// Enhanced VFX system inspired by Strike Obstruction Systems
+	enum class BlockResult {
+		kBasicBlock,
+		kPerfectBlock,
+		kReflection
+	};
+
 	void Install();
 
 	// Utility functions

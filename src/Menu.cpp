@@ -44,6 +44,12 @@ namespace Menu
 	inline bool enableMagicBlockVFX{ true };
 	inline bool useCoreImpactFramework{ true };
 	inline bool enableTripleSparks{ true };
+
+	// Enhanced VFX
+	inline int   vfxExplosionIndex{ 0 };
+	inline float vfxOffsetDistance{ 80.0f };
+	inline float vfxHeightOffset{ 100.0f };
+	inline bool  useCameraRelativeVFX{ true };
         
         // Skill-based chance
         inline bool  useSkillBasedChance{ false };
@@ -84,6 +90,11 @@ namespace Menu
 			enableMagicBlockVFX = settings->enableMagicBlockVFX;
 			useCoreImpactFramework = settings->useCoreImpactFramework;
 			enableTripleSparks = settings->enableTripleSparks;
+
+			vfxExplosionIndex = settings->vfxExplosionIndex;
+			vfxOffsetDistance = settings->vfxOffsetDistance;
+			vfxHeightOffset = settings->vfxHeightOffset;
+			useCameraRelativeVFX = settings->useCameraRelativeVFX;
             
             useSkillBasedChance = settings->useSkillBasedChance;
             baseBlockChance = settings->baseBlockChance;
@@ -126,6 +137,11 @@ namespace Menu
 			settings->enableMagicBlockVFX = enableMagicBlockVFX;
 			settings->useCoreImpactFramework = useCoreImpactFramework;
 			settings->enableTripleSparks = enableTripleSparks;
+
+			settings->vfxExplosionIndex = vfxExplosionIndex;
+			settings->vfxOffsetDistance = vfxOffsetDistance;
+			settings->vfxHeightOffset = vfxHeightOffset;
+			settings->useCameraRelativeVFX = useCameraRelativeVFX;
             
             settings->useSkillBasedChance = useSkillBasedChance;
             settings->baseBlockChance = baseBlockChance;
@@ -394,12 +410,48 @@ namespace Menu
             }
             
             ImGui::Spacing();
-            
+
             if (ImGui::Checkbox("Enable Triple Sparks", &State::enableTripleSparks)) {
                 State::hasUnsavedChanges = true;
             }
             if (ImGui::IsItemHovered()) {
                 ImGui::SetTooltip("When enabled, spawns 3 spark effects with varying sizes and positions for more visual impact.\nWhen disabled, spawns a single spark effect (better performance).");
+            }
+
+            ImGui::Spacing();
+
+            if (ImGui::Checkbox("Use Camera Relative VFX", &State::useCameraRelativeVFX)) {
+                State::hasUnsavedChanges = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Use camera-relative positioning for VFX effects (like Strike Obstruction Systems).\nProvides more cinematic and positionally accurate effects.");
+            }
+
+            if (State::useCameraRelativeVFX) {
+                ImGui::Indent();
+
+                if (ImGui::SliderInt("VFX Explosion Index", &State::vfxExplosionIndex, 0, 11)) {
+                    State::hasUnsavedChanges = true;
+                }
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("Which explosion effect to use:\n0-10 = Different explosion types\n11 = Impact effect on equipment");
+                }
+
+                if (ImGui::SliderFloat("VFX Offset Distance", &State::vfxOffsetDistance, 10.0f, 200.0f, "%.0f")) {
+                    State::hasUnsavedChanges = true;
+                }
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("Distance from actor to spawn VFX effects.");
+                }
+
+                if (ImGui::SliderFloat("VFX Height Offset", &State::vfxHeightOffset, 50.0f, 200.0f, "%.0f")) {
+                    State::hasUnsavedChanges = true;
+                }
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("Base height offset for VFX effects (adjusted for camera angle in first person).");
+                }
+
+                ImGui::Unindent();
             }
         }
         
