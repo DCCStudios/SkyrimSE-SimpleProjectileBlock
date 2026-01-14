@@ -12,6 +12,7 @@
 #include <mutex>
 #include <unordered_set>
 #include <filesystem>
+#include <random>
 
 #define DLLEXPORT __declspec(dllexport)
 

@@ -13,20 +13,22 @@ namespace Menu
         inline bool initialized{ false };
         inline bool hasUnsavedChanges{ false };
         
-        // General settings
-        inline bool  enableMod{ true };
-        inline bool  blockArrows{ true };
-        inline bool  blockBolts{ true };
-        inline bool  blockMagic{ false };
-        inline float magicDamageReduction{ 0.5f };
+	// General settings
+	inline bool  enableMod{ true };
+	inline bool  blockArrows{ true };
+	inline bool  blockBolts{ true };
+	inline bool  blockMagic{ false };
+	inline float magicDamageReduction{ 0.5f };
+	inline float projectileDamageReduction{ 0.5f };
         inline bool  requireShield{ false };
         inline float blockAngle{ 120.0f };
         inline bool  showBlockNotification{ false };
         
-        // Stamina/Magicka cost
-        inline float projectileStaminaCostPercent{ 0.5f };
-        inline float spellStaminaCostPercent{ 0.2f };
-        inline bool  spellDrainsMagicka{ false };
+	// Stamina/Magicka cost
+	inline float projectileStaminaCostPercent{ 0.5f };
+	inline float spellStaminaCostPercent{ 0.2f };
+	inline bool  spellDrainsMagicka{ false };
+	inline bool  projectileDrainsMagicka{ false };
         
         // Timed Block
         inline bool  enableTimedBlock{ true };
@@ -37,6 +39,17 @@ namespace Menu
         inline bool  reflectMagic{ false };
         inline float reflectedDamageMultiplier{ 1.0f };
         
+	// VFX
+	inline bool enableBlockVFX{ true };
+	inline bool enableMagicBlockVFX{ true };
+	inline bool useCoreImpactFramework{ true };
+	inline bool enableTripleSparks{ true };
+        
+        // Skill-based chance
+        inline bool  useSkillBasedChance{ false };
+        inline float baseBlockChance{ 35.0f };
+        inline float maxBlockChance{ 100.0f };
+        
         // Debug
         inline bool debugLogging{ false };
         inline bool debugOnScreen{ false };
@@ -45,18 +58,20 @@ namespace Menu
         {
             auto* settings = Settings::GetSingleton();
             
-            enableMod = settings->enableMod;
-            blockArrows = settings->blockArrows;
-            blockBolts = settings->blockBolts;
-            blockMagic = settings->blockMagic;
-            magicDamageReduction = settings->magicDamageReduction;
+			enableMod = settings->enableMod;
+			blockArrows = settings->blockArrows;
+			blockBolts = settings->blockBolts;
+			blockMagic = settings->blockMagic;
+			magicDamageReduction = settings->magicDamageReduction;
+			projectileDamageReduction = settings->projectileDamageReduction;
             requireShield = settings->requireShield;
             blockAngle = settings->blockAngle;
             showBlockNotification = settings->showBlockNotification;
             
-            projectileStaminaCostPercent = settings->projectileStaminaCostPercent;
-            spellStaminaCostPercent = settings->spellStaminaCostPercent;
-            spellDrainsMagicka = settings->spellDrainsMagicka;
+			projectileStaminaCostPercent = settings->projectileStaminaCostPercent;
+			spellStaminaCostPercent = settings->spellStaminaCostPercent;
+			spellDrainsMagicka = settings->spellDrainsMagicka;
+			projectileDrainsMagicka = settings->projectileDrainsMagicka;
             
             enableTimedBlock = settings->enableTimedBlock;
             timedBlockWindowMs = settings->timedBlockWindowMs;
@@ -64,6 +79,15 @@ namespace Menu
             reflectArrows = settings->reflectArrows;
             reflectMagic = settings->reflectMagic;
             reflectedDamageMultiplier = settings->reflectedDamageMultiplier;
+            
+			enableBlockVFX = settings->enableBlockVFX;
+			enableMagicBlockVFX = settings->enableMagicBlockVFX;
+			useCoreImpactFramework = settings->useCoreImpactFramework;
+			enableTripleSparks = settings->enableTripleSparks;
+            
+            useSkillBasedChance = settings->useSkillBasedChance;
+            baseBlockChance = settings->baseBlockChance;
+            maxBlockChance = settings->maxBlockChance;
             
             debugLogging = settings->debugLogging;
             debugOnScreen = settings->debugOnScreen;
@@ -76,18 +100,20 @@ namespace Menu
         {
             auto* settings = Settings::GetSingleton();
             
-            settings->enableMod = enableMod;
-            settings->blockArrows = blockArrows;
-            settings->blockBolts = blockBolts;
-            settings->blockMagic = blockMagic;
-            settings->magicDamageReduction = magicDamageReduction;
+			settings->enableMod = enableMod;
+			settings->blockArrows = blockArrows;
+			settings->blockBolts = blockBolts;
+			settings->blockMagic = blockMagic;
+			settings->magicDamageReduction = magicDamageReduction;
+			settings->projectileDamageReduction = projectileDamageReduction;
             settings->requireShield = requireShield;
             settings->blockAngle = blockAngle;
             settings->showBlockNotification = showBlockNotification;
             
-            settings->projectileStaminaCostPercent = projectileStaminaCostPercent;
-            settings->spellStaminaCostPercent = spellStaminaCostPercent;
-            settings->spellDrainsMagicka = spellDrainsMagicka;
+			settings->projectileStaminaCostPercent = projectileStaminaCostPercent;
+			settings->spellStaminaCostPercent = spellStaminaCostPercent;
+			settings->spellDrainsMagicka = spellDrainsMagicka;
+			settings->projectileDrainsMagicka = projectileDrainsMagicka;
             
             settings->enableTimedBlock = enableTimedBlock;
             settings->timedBlockWindowMs = timedBlockWindowMs;
@@ -95,6 +121,15 @@ namespace Menu
             settings->reflectArrows = reflectArrows;
             settings->reflectMagic = reflectMagic;
             settings->reflectedDamageMultiplier = reflectedDamageMultiplier;
+            
+			settings->enableBlockVFX = enableBlockVFX;
+			settings->enableMagicBlockVFX = enableMagicBlockVFX;
+			settings->useCoreImpactFramework = useCoreImpactFramework;
+			settings->enableTripleSparks = enableTripleSparks;
+            
+            settings->useSkillBasedChance = useSkillBasedChance;
+            settings->baseBlockChance = baseBlockChance;
+            settings->maxBlockChance = maxBlockChance;
             
             settings->debugLogging = debugLogging;
             settings->debugOnScreen = debugOnScreen;
@@ -179,6 +214,36 @@ namespace Menu
                 }
                 ImGui::Unindent();
             }
+
+            ImGui::Spacing();
+
+            if (ImGui::Checkbox("Block Arrows", &State::blockArrows)) {
+                State::hasUnsavedChanges = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Block incoming arrows when blocking.");
+            }
+
+            if (State::blockArrows) {
+                ImGui::Indent();
+                // Convert to percentage for display (0-100), store as 0-1
+                float projectileReductionPercent = State::projectileDamageReduction * 100.0f;
+                if (ImGui::SliderFloat("Projectile Damage Reduction", &projectileReductionPercent, 0.0f, 100.0f, "%.0f%%")) {
+                    State::projectileDamageReduction = projectileReductionPercent / 100.0f;
+                    State::hasUnsavedChanges = true;
+                }
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("How much projectile damage is reduced when blocking.\n0%% = No reduction (full damage)\n100%% = Complete block (no damage)");
+                }
+                ImGui::Unindent();
+            }
+
+            if (ImGui::Checkbox("Block Bolts", &State::blockBolts)) {
+                State::hasUnsavedChanges = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Block incoming crossbow bolts when blocking.");
+            }
             
             ImGui::Spacing();
             
@@ -213,7 +278,14 @@ namespace Menu
                 State::hasUnsavedChanges = true;
             }
             if (ImGui::IsItemHovered()) {
-                ImGui::SetTooltip("Percentage of projectile damage that drains stamina.\n50%% = Half of arrow damage goes to stamina drain.");
+                ImGui::SetTooltip("Percentage of projectile damage that drains stamina/magicka.");
+            }
+
+            if (ImGui::Checkbox("Projectile Drains Magicka Instead", &State::projectileDrainsMagicka)) {
+                State::hasUnsavedChanges = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("If enabled, blocking projectiles drains magicka instead of stamina.");
             }
             
             float spellStaminaPercent = State::spellStaminaCostPercent * 100.0f;
@@ -289,6 +361,81 @@ namespace Menu
                 if (ImGui::IsItemHovered()) {
                     ImGui::SetTooltip("Damage multiplier for reflected projectiles.\n100%% = Original damage\n200%% = Double damage\n50%% = Half damage");
                 }
+            }
+        }
+        
+        // ===== VFX SECTION =====
+        if (ImGui::CollapsingHeader("Visual Effects (Core Impact Framework)", ImGuiTreeNodeFlags_DefaultOpen)) {
+            ImGui::TextColored(ImVec4(0.7f, 0.7f, 0.7f, 1.0f), 
+                "Requires Core Impact Framework to be installed.");
+            ImGui::Spacing();
+            
+            if (ImGui::Checkbox("Enable Block VFX", &State::enableBlockVFX)) {
+                State::hasUnsavedChanges = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Enable spark effects when blocking arrows and bolts.\nSparks appear at the impact location on your shield/weapon.");
+            }
+            
+            if (ImGui::Checkbox("Enable Magic Block VFX", &State::enableMagicBlockVFX)) {
+                State::hasUnsavedChanges = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Enable elemental effects when blocking magic projectiles.\nFire shows flames, frost shows ice crystals, etc.");
+            }
+            
+            ImGui::Spacing();
+            
+            if (ImGui::Checkbox("Use Core Impact Framework Mode", &State::useCoreImpactFramework)) {
+                State::hasUnsavedChanges = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("When enabled, projectiles impact normally with 0 damage.\nThis allows Core Impact Framework to display its effects.\n\nWhen disabled, projectiles are destroyed before impact\n(no Core Impact Framework effects but may be more reliable).");
+            }
+            
+            ImGui::Spacing();
+            
+            if (ImGui::Checkbox("Enable Triple Sparks", &State::enableTripleSparks)) {
+                State::hasUnsavedChanges = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("When enabled, spawns 3 spark effects with varying sizes and positions for more visual impact.\nWhen disabled, spawns a single spark effect (better performance).");
+            }
+        }
+        
+        // ===== SKILL-BASED CHANCE SECTION =====
+        if (ImGui::CollapsingHeader("Skill-Based Blocking")) {
+            if (ImGui::Checkbox("Use Skill-Based Chance", &State::useSkillBasedChance)) {
+                State::hasUnsavedChanges = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("Block chance scales with Block skill level.\nTimed blocks ALWAYS have 100%% chance regardless of skill.");
+            }
+            
+            if (State::useSkillBasedChance) {
+                ImGui::Indent();
+                
+                if (ImGui::SliderFloat("Base Block Chance", &State::baseBlockChance, 0.0f, 100.0f, "%.0f%%")) {
+                    State::hasUnsavedChanges = true;
+                }
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("Chance to block at 0 Block skill.\nDefault: 35%%");
+                }
+                
+                if (ImGui::SliderFloat("Max Block Chance", &State::maxBlockChance, State::baseBlockChance, 100.0f, "%.0f%%")) {
+                    State::hasUnsavedChanges = true;
+                }
+                if (ImGui::IsItemHovered()) {
+                    ImGui::SetTooltip("Chance to block at 100 Block skill.\nDefault: 100%%");
+                }
+                
+                // Show calculated chance at player's current skill
+                ImGui::Spacing();
+                ImGui::TextColored(ImVec4(0.5f, 0.8f, 1.0f, 1.0f), 
+                    "At 50 Block skill: %.0f%% chance", 
+                    State::baseBlockChance + (State::maxBlockChance - State::baseBlockChance) * 0.5f);
+                
+                ImGui::Unindent();
             }
         }
         
